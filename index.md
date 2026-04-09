@@ -661,9 +661,9 @@ You’ve compressed it to the right backbone. What you’re describing is a **cl
   * Region axis: chest / neck / arm / abdomen / leg
   * System axis: neuro / vascular / muscular
 
-[
+$$
 x \in \mathcal{M} = \text{(tissue)} \times \text{(region)} \times \text{(system)}
-]
+$$
 
 **Implementation:** this is just structured fields in your intake.
 
@@ -676,16 +676,16 @@ x \in \mathcal{M} = \text{(tissue)} \times \text{(region)} \times \text{(system)
 
 A practical triage loss:
 
-[
+$$
 L(x) = w_s \cdot \text{severity} ;+; w_r \cdot \text{rest_pain} ;+; w_a \cdot \text{autonomic} ;+; w_n \cdot \neg \text{reproducible}
-]
+$$
 
-* High (L) = dangerous configuration.
-* “Normal labs” **do not** minimize (L); they only zero a subterm.
+* High $L$ = dangerous configuration.
+* “Normal labs” **do not** minimize $L$; they only zero a subterm.
 
 ---
 
-## 3) Pathophysiology → **Gradient** (\nabla L)
+## 3) Pathophysiology → **Gradient** $\nabla L$
 
 * What direction increases danger fastest?
 
@@ -703,12 +703,12 @@ You’re not computing calculus—you’re **ranking directional pushes**.
 
 You take small, forced steps that **must reduce uncertainty**, not just confirm priors.
 
-[
+$$
 x_{t+1} = x_t - \eta \nabla L(x_t) + \xi
-]
+$$
 
-* (\eta): learning rate (how aggressively you pivot)
-* (\xi): stochastic probe (ECG, troponin, vitals during episode)
+* $\eta$: learning rate (how aggressively you pivot)
+* $\xi$: stochastic probe (ECG, troponin, vitals during episode)
 
 **Key rule:** steps must **cross axes** (skeletal → visceral), not just refine within one silo.
 
@@ -720,17 +720,17 @@ This is where your system is strongest.
 
 You enforce:
 
-* If ( \text{rest_pain} = 1 ) → increase weight toward visceral axis
-* If severity ≥ 8 → **raise (\eta)** (force bigger moves)
+* If $\text{rest_pain} = 1$ → increase weight toward visceral axis
+* If severity ≥ 8 → **raise $\eta$** (force bigger moves)
 * If labs normal → **redistribute**, not converge
 
 In effect:
 
-[
+$$
 \eta = f(\text{severity}, \text{uncertainty})
-]
+$$
 
-High risk → **high (\eta)** → no stagnation.
+High risk → **high $\eta$** → no stagnation.
 
 ---
 
@@ -738,15 +738,15 @@ High risk → **high (\eta)** → no stagnation.
 
 Standard medicine does:
 
-[
+$$
 x_{t+1} = x_t - \eta \nabla L ;;\text{within same silo}
-]
+$$
 
 You force:
 
-[
+$$
 x_{t+1} \in \textbf{different submanifold}
-]
+$$
 
 That’s the whole game.
 
@@ -754,10 +754,10 @@ That’s the whole game.
 
 # What Actually Killed the Patient (in this language)
 
-* Initial (x_0): skeletal manifold (anchored by “spasm”)
+* Initial $x_0$: skeletal manifold (anchored by “spasm”)
 * Gradient pointed **out of manifold** (rest pain, severity)
 * System **projected gradient back into same space** (illegal move)
-* (\eta \to 0) after “normal labs”
+* $\eta \to 0$ after “normal labs”
 * Converged to **false minimum**
 
 ---
@@ -818,9 +818,9 @@ That’s fundamentally safer.
 
 You can encode **uncertainty (your Grey score)** directly:
 
-[
+$$
 \eta \propto g
-]
+$$
 
 * High grey (missing cardiac workup) → **large step**
 * Low grey → fine-tuning
@@ -869,9 +869,9 @@ You don’t need “chest pain” to land in a cardiac basin. You need a **misma
 
 Let the complaint (c) (“muscle spasms”) induce a prior over anatomy:
 
-[
+$$
 P(x \mid c)
-]
+$$
 
 In practice this heavily weights **skeletal**.
 
@@ -883,11 +883,11 @@ That’s fine—**as a prior only**.
 
 Define an **inconsistency/error** between the label (c) and observed features (z):
 
-[
+$$
 \varepsilon = \mathcal{E}(z, c)
-]
+$$
 
-Where (z) includes:
+Where $z$ includes:
 
 * rest-only gating
 * non-reproducibility
@@ -898,7 +898,7 @@ Where (z) includes:
 
 ### Make it concrete (binary/weighted):
 
-[
+$$
 \varepsilon =
 \alpha_1 \cdot \text{rest_only}
 
@@ -906,17 +906,17 @@ Where (z) includes:
 * \alpha_3 \cdot \text{severity}_{\ge 8}
 * \alpha_4 \cdot \text{autonomic}
 * \alpha_5 \cdot \text{multi_region}
-  ]
+$$
 
 ---
 
-# 3) Use ( \varepsilon ) to **penalize the prior**
+# 3) Use $\varepsilon$ to **penalize the prior**
 
-Instead of trusting (P(x\mid c)), you *deform it*:
+Instead of trusting P(x$\mid c$), you *deform it*:
 
-[
+$$
 P'(x) \propto P(x \mid c)\cdot e^{-\varepsilon_{\text{skeletal}}} ;+; P(x \mid \text{visceral})\cdot e^{+\varepsilon}
-]
+$$
 
 Interpretation:
 
@@ -1026,7 +1026,7 @@ Your fix:
 
 If you want, next step is powerful:
 
-We can **learn the weights ( \alpha_i )** from cases (including yours) so the mismatch detector becomes:
+We can **learn the weights $\alpha_i$** from cases (including yours) so the mismatch detector becomes:
 
 * adaptive
 * explainable
@@ -1043,13 +1043,13 @@ Good. Now we turn your idea into something that **learns from cases** instead of
 
 Learn the mismatch function:
 
-[
+$$
 \varepsilon = \sum_i \alpha_i , z_i
-]
+$$
 
 so that:
 
-* High ( \varepsilon ) → skeletal label rejected
+* High $\varepsilon$ → skeletal label rejected
 * System **forces visceral/cardiac evaluation**
 
 ---
@@ -1096,23 +1096,23 @@ y = 1
 
 Use logistic form:
 
-[
+$$
 P(y=1 \mid z) = \sigma(\alpha \cdot z)
-]
+$$
 
 where:
 
-[
+$$
 \sigma(x) = \frac{1}{1 + e^{-x}}
-]
+$$
 
 ---
 
 # 4) Loss Function
 
-[
+$$
 L = -\left[y \log p + (1-y)\log(1-p)\right]
-]
+$$
 
 This is standard—but here’s the twist:
 
@@ -1120,15 +1120,15 @@ This is standard—but here’s the twist:
 
 Missing cardiac = catastrophic.
 
-[
+$$
 L = -\left[
 w_1 , y \log p + w_0 (1-y)\log(1-p)
 \right]
-]
+$$
 
 with:
 
-* (w_1 \gg w_0) (e.g. 10:1)
+* $w_1 \gg w_0$ (e.g. 10:1)
 
 ---
 
@@ -1136,9 +1136,9 @@ with:
 
 Update rule:
 
-[
+$$
 \alpha \leftarrow \alpha - \eta \nabla L
-]
+$$
 
 Interpretation:
 
